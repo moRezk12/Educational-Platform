@@ -1,0 +1,175 @@
+<div class="flex min-h-screen bg-slate-100 dark:bg-slate-950">
+  <!-- Mobile Backdrop -->
+  @if (sidebarOpen()) {
+    <div
+      class="fixed inset-0 z-40 bg-slate-950/60 backdrop-blur-xs lg:hidden"
+      (click)="closeSidebar()"
+    ></div>
+  }
+
+  <!-- Separate Teacher Admin Sidebar -->
+  <aside
+    class="fixed inset-y-0 start-0 z-50 flex w-72 flex-col border-e border-slate-200 bg-white transition-transform duration-200 dark:border-slate-800 dark:bg-slate-900 lg:static lg:translate-x-0"
+    [class.translate-x-0]="sidebarOpen()"
+    [class.max-lg:hidden]="!sidebarOpen()"
+  >
+    <div class="flex h-18 items-center justify-between border-b border-slate-200 px-5 dark:border-slate-800">
+      <div class="flex items-center gap-3">
+        <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-600 text-lg font-black text-white">
+          م
+        </div>
+        <div>
+          <p class="text-sm font-extrabold text-slate-900 dark:text-white">{{ 'ADMIN.SIDEBAR_TITLE' | translate }}</p>
+          <p class="text-[11px] font-medium text-emerald-600 dark:text-emerald-400">{{ 'BRAND.TEACHER_NAME' | translate }}</p>
+        </div>
+      </div>
+      <button type="button" (click)="closeSidebar()" class="rounded-lg p-1 text-slate-500 lg:hidden">
+        ✕
+      </button>
+    </div>
+
+    <nav class="flex-1 space-y-1.5 p-4">
+      <a
+        routerLink="/admin"
+        routerLinkActive="bg-emerald-600 text-white shadow-sm"
+        [routerLinkActiveOptions]="{ exact: true }"
+        (click)="closeSidebar()"
+        class="flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-bold text-slate-700 transition hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800"
+      >
+        <svg class="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M3 3v18h18"></path>
+          <path d="M18 17V9"></path>
+          <path d="M13 17V5"></path>
+          <path d="M8 17v-3"></path>
+        </svg>
+        <span>{{ 'ADMIN.OVERVIEW' | translate }}</span>
+      </a>
+
+      <a
+        routerLink="/admin/students"
+        routerLinkActive="bg-emerald-600 text-white shadow-sm"
+        (click)="closeSidebar()"
+        class="flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-bold text-slate-700 transition hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800"
+      >
+        <svg class="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+          <circle cx="9" cy="7" r="4"></circle>
+          <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+          <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+        </svg>
+        <span>{{ 'ADMIN.STUDENTS' | translate }}</span>
+      </a>
+
+      <a
+        routerLink="/admin/courses"
+        routerLinkActive="bg-emerald-600 text-white shadow-sm"
+        (click)="closeSidebar()"
+        class="flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-bold text-slate-700 transition hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800"
+      >
+        <svg class="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path>
+          <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path>
+        </svg>
+        <span>{{ 'ADMIN.COURSES' | translate }}</span>
+      </a>
+
+      <a
+        routerLink="/admin/subscriptions"
+        routerLinkActive="bg-emerald-600 text-white shadow-sm"
+        (click)="closeSidebar()"
+        class="flex items-center justify-between gap-3 rounded-xl px-4 py-3 text-sm font-bold text-slate-700 transition hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800"
+      >
+        <span class="flex items-center gap-3">
+          <svg class="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="2" y="5" width="20" height="14" rx="2"></rect>
+            <line x1="2" y1="10" x2="22" y2="10"></line>
+          </svg>
+          <span>{{ 'ADMIN.SUBSCRIPTIONS' | translate }}</span>
+        </span>
+        @if (subscriptionService.pendingTransactionsCount() > 0) {
+          <span class="rounded-full bg-amber-400 px-2 py-0.5 text-[10px] font-black text-slate-950">
+            {{ subscriptionService.pendingTransactionsCount() }}
+          </span>
+        }
+      </a>
+
+      <a
+        routerLink="/admin/announcements"
+        routerLinkActive="bg-emerald-600 text-white shadow-sm"
+        (click)="closeSidebar()"
+        class="flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-bold text-slate-700 transition hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800"
+      >
+        <svg class="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+          <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+        </svg>
+        <span>{{ 'ADMIN.ANNOUNCEMENTS' | translate }}</span>
+      </a>
+
+      <a
+        routerLink="/admin/support"
+        routerLinkActive="bg-emerald-600 text-white shadow-sm"
+        (click)="closeSidebar()"
+        class="flex items-center justify-between gap-3 rounded-xl px-4 py-3 text-sm font-bold text-slate-700 transition hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800"
+      >
+        <span class="flex items-center gap-3">
+          <svg class="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+          </svg>
+          <span>{{ 'ADMIN.SUPPORT_INBOX' | translate }}</span>
+        </span>
+        @if (supportService.openTicketsCount() > 0) {
+          <span class="rounded-full bg-rose-500 px-2 py-0.5 text-[10px] font-black text-white">
+            {{ supportService.openTicketsCount() }}
+          </span>
+        }
+      </a>
+    </nav>
+
+    <div class="space-y-2 border-t border-slate-200 p-4 dark:border-slate-800">
+      <a
+        routerLink="/"
+        class="flex items-center justify-center gap-2 rounded-xl border border-slate-200 px-4 py-2.5 text-xs font-bold text-slate-700 transition hover:bg-slate-100 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
+      >
+        <span>{{ 'NAV.BACK_TO_PLATFORM' | translate }}</span>
+      </a>
+      <button
+        type="button"
+        (click)="logout()"
+        class="w-full rounded-xl bg-rose-50 px-4 py-2.5 text-xs font-bold text-rose-600 transition hover:bg-rose-100 dark:bg-rose-950/40 dark:text-rose-400"
+      >
+        {{ 'NAV.LOGOUT' | translate }}
+      </button>
+    </div>
+  </aside>
+
+  <!-- Main Admin Workspace -->
+  <div class="flex min-w-0 flex-1 flex-col">
+    <header class="sticky top-0 z-30 flex h-18 items-center justify-between border-b border-slate-200 bg-white/90 px-4 backdrop-blur-md dark:border-slate-800 dark:bg-slate-900/90 sm:px-8">
+      <div class="flex items-center gap-3">
+        <button
+          type="button"
+          (click)="toggleSidebar()"
+          class="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 text-slate-700 dark:border-slate-700 dark:text-slate-200 lg:hidden"
+        >
+          <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M4 6h16M4 12h16M4 18h16"></path>
+          </svg>
+        </button>
+        <div>
+          <h1 class="text-base font-extrabold text-slate-900 dark:text-white">{{ 'NAV.ADMIN_DASHBOARD' | translate }}</h1>
+          <p class="text-xs text-slate-500 dark:text-slate-400">{{ authService.teacherProfile().email }}</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <app-lang-toggle />
+        <app-theme-toggle />
+      </div>
+    </header>
+
+    <main class="flex-1 p-4 sm:p-8">
+      <router-outlet />
+    </main>
+  </div>
+</div>

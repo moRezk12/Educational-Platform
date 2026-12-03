@@ -1,0 +1,53 @@
+<div class="space-y-6">
+  <div class="flex flex-wrap items-center justify-between gap-3">
+    <h1 class="text-2xl font-black text-slate-900 dark:text-white">{{ 'STUDENT_PORTAL.MY_RESULTS_TITLE' | translate }}</h1>
+    <a
+      routerLink="/assessments"
+      class="rounded-xl bg-indigo-600 px-4 py-2 text-xs font-extrabold text-white transition hover:bg-indigo-700"
+    >
+      {{ 'NAV.ASSESSMENTS' | translate }}
+    </a>
+  </div>
+
+  <div class="overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-xs dark:border-slate-800 dark:bg-slate-900">
+    <div class="overflow-x-auto">
+      <table class="w-full text-start text-sm">
+        <thead class="border-b border-slate-100 bg-slate-50 text-xs font-extrabold text-slate-600 dark:border-slate-800 dark:bg-slate-800/60 dark:text-slate-300">
+          <tr>
+            <th class="px-5 py-3.5 text-start">{{ 'NAV.ASSESSMENTS' | translate }}</th>
+            <th class="px-5 py-3.5 text-start">{{ 'ASSESSMENTS.CORRECT_ANSWERS' | translate }}</th>
+            <th class="px-5 py-3.5 text-start">{{ 'ASSESSMENTS.YOUR_SCORE' | translate }}</th>
+            <th class="px-5 py-3.5 text-start">{{ 'COMMON.STATUS' | translate }}</th>
+            <th class="px-5 py-3.5 text-start">{{ 'COMMON.DATE' | translate }}</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
+          @for (att of attempts(); track att.id) {
+            <tr class="hover:bg-slate-50/60 dark:hover:bg-slate-800/30">
+              <td class="px-5 py-4 font-bold text-slate-900 dark:text-white">{{ att.quizTitle | localize }}</td>
+              <td class="px-5 py-4 text-slate-600 dark:text-slate-300">{{ att.correctCount }} / {{ att.totalQuestions }}</td>
+              <td class="px-5 py-4 font-black text-indigo-600 dark:text-indigo-400">{{ att.scorePercent }}%</td>
+              <td class="px-5 py-4">
+                <span
+                  class="rounded-full px-3 py-1 text-xs font-extrabold"
+                  [class]="
+                    att.passed
+                      ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300'
+                      : 'bg-rose-50 text-rose-700 dark:bg-rose-950/50 dark:text-rose-300'
+                  "
+                >
+                  {{ att.passed ? ('COMMON.PASSED' | translate) : ('COMMON.FAILED' | translate) }}
+                </span>
+              </td>
+              <td class="px-5 py-4 text-xs text-slate-500 dark:text-slate-400">{{ att.submittedAt.slice(0, 10) }}</td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="5" class="px-5 py-8 text-center text-xs text-slate-500">{{ 'COMMON.NO_DATA' | translate }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

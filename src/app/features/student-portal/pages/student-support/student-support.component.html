@@ -1,0 +1,173 @@
+<div class="space-y-6">
+  <div class="flex flex-wrap items-center justify-between gap-4">
+    <div>
+      <h1 class="text-2xl font-black text-slate-900 dark:text-white">{{ 'SUPPORT.PAGE_TITLE' | translate }}</h1>
+      <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">{{ 'SUPPORT.PAGE_SUBTITLE' | translate }}</p>
+    </div>
+    <button
+      type="button"
+      (click)="toggleNewForm()"
+      class="rounded-xl bg-indigo-600 px-4 py-2.5 text-xs font-extrabold text-white shadow-sm hover:bg-indigo-700"
+    >
+      + {{ 'SUPPORT.NEW_TICKET' | translate }}
+    </button>
+  </div>
+
+  @if (createdBanner()) {
+    <div class="rounded-xl border border-emerald-200 bg-emerald-50 p-3.5 text-xs font-bold text-emerald-700 dark:border-emerald-900 dark:bg-emerald-950/40 dark:text-emerald-300">
+      {{ 'SUPPORT.TICKET_CREATED' | translate }}
+    </div>
+  }
+
+  @if (showNewForm()) {
+    <form
+      (ngSubmit)="createTicket()"
+      class="space-y-4 rounded-2xl border border-indigo-200 bg-white p-6 shadow-sm dark:border-indigo-900/60 dark:bg-slate-900"
+    >
+      <h2 class="text-sm font-extrabold text-slate-900 dark:text-white">{{ 'SUPPORT.NEW_TICKET' | translate }}</h2>
+      <div class="grid gap-4 sm:grid-cols-2">
+        <div>
+          <label class="mb-1 block text-xs font-bold text-slate-700 dark:text-slate-300">{{ 'SUPPORT.SUBJECT' | translate }}</label>
+          <input
+            type="text"
+            name="subject"
+            [ngModel]="subject()"
+            (ngModelChange)="subject.set($event)"
+            required
+            class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-900 dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+          />
+        </div>
+        <div>
+          <label class="mb-1 block text-xs font-bold text-slate-700 dark:text-slate-300">{{ 'SUPPORT.CATEGORY' | translate }}</label>
+          <select
+            name="category"
+            [ngModel]="category()"
+            (ngModelChange)="category.set($event)"
+            class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-900 dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+          >
+            <option value="technical">{{ 'SUPPORT.CAT_TECHNICAL' | translate }}</option>
+            <option value="curriculum">{{ 'SUPPORT.CAT_CURRICULUM' | translate }}</option>
+            <option value="billing">{{ 'SUPPORT.CAT_BILLING' | translate }}</option>
+          </select>
+        </div>
+      </div>
+
+      <div>
+        <label class="mb-1 block text-xs font-bold text-slate-700 dark:text-slate-300">{{ 'SUPPORT.MESSAGE' | translate }}</label>
+        <textarea
+          name="message"
+          rows="3"
+          [ngModel]="message()"
+          (ngModelChange)="message.set($event)"
+          required
+          class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-900 dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+        ></textarea>
+      </div>
+
+      <div class="flex justify-end gap-2">
+        <button type="button" (click)="toggleNewForm()" class="rounded-xl border border-slate-200 px-4 py-2 text-xs font-bold text-slate-600 dark:border-slate-700 dark:text-slate-300">
+          {{ 'COMMON.CANCEL' | translate }}
+        </button>
+        <button type="submit" class="rounded-xl bg-indigo-600 px-5 py-2 text-xs font-extrabold text-white hover:bg-indigo-700">
+          {{ 'SUPPORT.SUBMIT_TICKET' | translate }}
+        </button>
+      </div>
+    </form>
+  }
+
+  <div class="grid gap-6 lg:grid-cols-12">
+    <!-- Tickets List -->
+    <div class="space-y-3 lg:col-span-5">
+      <h2 class="text-sm font-extrabold text-slate-900 dark:text-white">{{ 'SUPPORT.YOUR_TICKETS' | translate }}</h2>
+      @for (t of tickets(); track t.id) {
+        <button
+          type="button"
+          (click)="selectTicket(t.id)"
+          class="w-full rounded-2xl border p-4 text-start transition"
+          [class]="
+            selectedTicket()?.id === t.id
+              ? 'border-indigo-500 bg-indigo-50/70 dark:border-indigo-400 dark:bg-indigo-950/40'
+              : 'border-slate-200/80 bg-white hover:bg-slate-50 dark:border-slate-800 dark:bg-slate-900'
+          "
+        >
+          <div class="flex items-center justify-between gap-2">
+            <span
+              class="rounded-full px-2.5 py-0.5 text-[10px] font-extrabold"
+              [class]="
+                t.status === 'answered'
+                  ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300'
+                  : t.status === 'open'
+                    ? 'bg-amber-100 text-amber-700 dark:bg-amber-950 dark:text-amber-300'
+                    : 'bg-slate-200 text-slate-600 dark:bg-slate-800 dark:text-slate-400'
+              "
+            >
+              {{ 'SUPPORT.STATUS_' + t.status.toUpperCase() | translate }}
+            </span>
+            <span class="text-[11px] text-slate-400">{{ t.updatedAt.slice(0, 10) }}</span>
+          </div>
+          <p class="mt-2 text-sm font-extrabold text-slate-900 dark:text-white">{{ t.subject }}</p>
+        </button>
+      } @empty {
+        <div class="rounded-2xl border border-dashed border-slate-300 p-6 text-center text-xs text-slate-500 dark:border-slate-700">
+          {{ 'COMMON.NO_DATA' | translate }}
+        </div>
+      }
+    </div>
+
+    <!-- Conversation Thread -->
+    <div class="lg:col-span-7">
+      @if (selectedTicket(); as active) {
+        <div class="flex h-full flex-col rounded-2xl border border-slate-200/80 bg-white p-5 shadow-xs dark:border-slate-800 dark:bg-slate-900">
+          <div class="border-b border-slate-100 pb-3 dark:border-slate-800">
+            <h3 class="text-base font-black text-slate-900 dark:text-white">{{ active.subject }}</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400">{{ active.category }} · {{ active.createdAt.slice(0, 10) }}</p>
+          </div>
+
+          <div class="my-4 flex-1 space-y-3 overflow-y-auto">
+            @for (msg of active.messages; track msg.id) {
+              <div
+                class="rounded-2xl p-4 text-sm"
+                [class]="
+                  msg.senderRole === 'teacher'
+                    ? 'border border-emerald-200 bg-emerald-50/70 dark:border-emerald-900/50 dark:bg-emerald-950/30'
+                    : 'bg-slate-50 dark:bg-slate-800/70'
+                "
+              >
+                <div class="flex items-center justify-between text-xs font-extrabold">
+                  <span [class]="msg.senderRole === 'teacher' ? 'text-emerald-700 dark:text-emerald-300' : 'text-indigo-600 dark:text-indigo-400'">
+                    {{ msg.senderName }}
+                  </span>
+                  <span class="font-normal text-slate-400">{{ msg.createdAt.slice(0, 10) }}</span>
+                </div>
+                <p class="mt-1.5 leading-relaxed text-slate-700 dark:text-slate-200">{{ msg.text }}</p>
+              </div>
+            }
+          </div>
+
+          @if (active.status !== 'closed') {
+            <form (ngSubmit)="sendReply()" class="flex gap-2 border-t border-slate-100 pt-3 dark:border-slate-800">
+              <input
+                type="text"
+                name="replyText"
+                [ngModel]="replyText()"
+                (ngModelChange)="replyText.set($event)"
+                [placeholder]="'SUPPORT.REPLY_PLACEHOLDER' | translate"
+                class="flex-1 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-900 outline-none focus:border-indigo-500 dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+              />
+              <button
+                type="submit"
+                class="rounded-xl bg-indigo-600 px-5 py-2.5 text-xs font-extrabold text-white hover:bg-indigo-700"
+              >
+                {{ 'SUPPORT.SEND_REPLY' | translate }}
+              </button>
+            </form>
+          }
+        </div>
+      } @else {
+        <div class="rounded-2xl border border-dashed border-slate-300 p-12 text-center text-xs font-semibold text-slate-500 dark:border-slate-700">
+          {{ 'SUPPORT.SELECT_TICKET' | translate }}
+        </div>
+      }
+    </div>
+  </div>
+</div>

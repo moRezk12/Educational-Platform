@@ -1,0 +1,128 @@
+<div class="space-y-6">
+  <div class="flex flex-wrap items-center justify-between gap-4">
+    <h2 class="text-xl font-black text-slate-900 dark:text-white">{{ 'ADMIN.SUPPORT_INBOX' | translate }}</h2>
+    <div class="flex flex-wrap items-center gap-2">
+      @for (tab of ['all', 'open', 'answered', 'closed']; track tab) {
+        <button
+          type="button"
+          (click)="statusFilter.set($any(tab))"
+          class="rounded-xl px-3.5 py-2 text-xs font-bold transition"
+          [class]="
+            statusFilter() === tab
+              ? 'bg-emerald-600 text-white'
+              : 'border border-slate-200 bg-white text-slate-600 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300'
+          "
+        >
+          {{ tab === 'all' ? ('COMMON.FILTER_ALL' | translate) : ('SUPPORT.STATUS_' + tab.toUpperCase() | translate) }}
+        </button>
+      }
+    </div>
+  </div>
+
+  <div class="grid gap-6 lg:grid-cols-12">
+    <div class="space-y-3 lg:col-span-5">
+      @for (t of filteredTickets(); track t.id) {
+        <button
+          type="button"
+          (click)="selectTicket(t.id)"
+          class="w-full rounded-2xl border p-4 text-start transition"
+          [class]="
+            selectedTicket()?.id === t.id
+              ? 'border-emerald-500 bg-emerald-50/70 dark:border-emerald-400 dark:bg-emerald-950/30'
+              : 'border-slate-200/80 bg-white hover:bg-slate-50 dark:border-slate-800 dark:bg-slate-900'
+          "
+        >
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-extrabold text-slate-900 dark:text-white">{{ t.studentName }}</span>
+            <span
+              class="rounded-full px-2.5 py-0.5 text-[10px] font-extrabold"
+              [class]="
+                t.status === 'open'
+                  ? 'bg-amber-100 text-amber-700 dark:bg-amber-950 dark:text-amber-300'
+                  : t.status === 'answered'
+                    ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300'
+                    : 'bg-slate-200 text-slate-600 dark:bg-slate-800 dark:text-slate-400'
+              "
+            >
+              {{ 'SUPPORT.STATUS_' + t.status.toUpperCase() | translate }}
+            </span>
+          </div>
+          <p class="mt-1.5 text-sm font-bold text-slate-800 dark:text-slate-200">{{ t.subject }}</p>
+          <p class="mt-1 text-[11px] text-slate-400">{{ t.studentEmail }}</p>
+        </button>
+      } @empty {
+        <div class="rounded-2xl border border-dashed border-slate-300 p-8 text-center text-xs text-slate-500 dark:border-slate-700">
+          {{ 'COMMON.NO_DATA' | translate }}
+        </div>
+      }
+    </div>
+
+    <div class="lg:col-span-7">
+      @if (selectedTicket(); as active) {
+        <div class="flex h-full flex-col rounded-2xl border border-slate-200/80 bg-white p-5 shadow-xs dark:border-slate-800 dark:bg-slate-900">
+          <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3 dark:border-slate-800">
+            <div>
+              <h3 class="text-base font-black text-slate-900 dark:text-white">{{ active.subject }}</h3>
+              <p class="text-xs text-slate-500 dark:text-slate-400">
+                {{ active.studentName }} · {{ active.studentEmail }} · {{ active.category }}
+              </p>
+            </div>
+            @if (active.status !== 'closed') {
+              <button
+                type="button"
+                (click)="closeTicket(active.id)"
+                class="rounded-xl border border-slate-200 px-3 py-1.5 text-xs font-bold text-slate-600 hover:bg-slate-100 dark:border-slate-700 dark:text-slate-300"
+              >
+                {{ 'SUPPORT.CLOSE_TICKET' | translate }}
+              </button>
+            }
+          </div>
+
+          <div class="my-4 flex-1 space-y-3 overflow-y-auto">
+            @for (msg of active.messages; track msg.id) {
+              <div
+                class="rounded-2xl p-4 text-sm"
+                [class]="
+                  msg.senderRole === 'teacher'
+                    ? 'border border-emerald-200 bg-emerald-50/70 dark:border-emerald-900/50 dark:bg-emerald-950/30'
+                    : 'bg-slate-50 dark:bg-slate-800/70'
+                "
+              >
+                <div class="flex items-center justify-between text-xs font-extrabold">
+                  <span [class]="msg.senderRole === 'teacher' ? 'text-emerald-700 dark:text-emerald-300' : 'text-indigo-600 dark:text-indigo-400'">
+                    {{ msg.senderName }}
+                  </span>
+                  <span class="font-normal text-slate-400">{{ msg.createdAt.slice(0, 10) }}</span>
+                </div>
+                <p class="mt-1.5 leading-relaxed text-slate-700 dark:text-slate-200">{{ msg.text }}</p>
+              </div>
+            }
+          </div>
+
+          @if (active.status !== 'closed') {
+            <form (ngSubmit)="sendTeacherReply()" class="flex gap-2 border-t border-slate-100 pt-3 dark:border-slate-800">
+              <input
+                type="text"
+                name="replyText"
+                [ngModel]="replyText()"
+                (ngModelChange)="replyText.set($event)"
+                [placeholder]="'SUPPORT.REPLY_PLACEHOLDER' | translate"
+                class="flex-1 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-900 outline-none focus:border-emerald-500 dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+              />
+              <button
+                type="submit"
+                class="rounded-xl bg-emerald-600 px-5 py-2.5 text-xs font-extrabold text-white hover:bg-emerald-700"
+              >
+                {{ 'SUPPORT.SEND_REPLY' | translate }}
+              </button>
+            </form>
+          }
+        </div>
+      } @else {
+        <div class="rounded-2xl border border-dashed border-slate-300 p-12 text-center text-xs font-semibold text-slate-500 dark:border-slate-700">
+          {{ 'SUPPORT.SELECT_TICKET' | translate }}
+        </div>
+      }
+    </div>
+  </div>
+</div>

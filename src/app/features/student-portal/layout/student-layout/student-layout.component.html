@@ -1,0 +1,112 @@
+<div class="flex min-h-screen flex-col bg-slate-50 dark:bg-slate-950">
+  <app-navbar />
+
+  <div class="mx-auto w-full max-w-7xl flex-1 px-4 py-8 sm:px-6 lg:px-8">
+    <div class="grid gap-8 lg:grid-cols-12">
+      <!-- Student Portal Sidebar -->
+      <aside class="lg:col-span-3">
+        <div class="sticky top-24 space-y-5 rounded-2xl border border-slate-200/80 bg-white p-5 shadow-xs dark:border-slate-800 dark:bg-slate-900">
+          <!-- Student Mini Identity -->
+          <div class="flex items-center gap-3.5 border-b border-slate-100 pb-4 dark:border-slate-800">
+            <div class="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-indigo-600 to-blue-600 text-lg font-extrabold text-white">
+              {{ studentInitial }}
+            </div>
+            <div class="min-w-0">
+              <p class="truncate text-sm font-extrabold text-slate-900 dark:text-white">
+                {{ authService.studentProfile()?.fullName }}
+              </p>
+              <p class="truncate text-xs text-slate-500 dark:text-slate-400">
+                {{ authService.studentProfile()?.email }}
+              </p>
+              @if (authService.studentProfile()?.gradeLevel) {
+                <span class="mt-1 inline-block rounded-md bg-indigo-50 px-2 py-0.5 text-[10px] font-bold text-indigo-600 dark:bg-indigo-950/60 dark:text-indigo-300">
+                  {{ authService.studentProfile()?.gradeLevel | localize }}
+                </span>
+              }
+            </div>
+          </div>
+
+          <!-- Portal Links -->
+          <nav class="flex flex-col gap-1.5">
+            <a
+              routerLink="/student"
+              routerLinkActive="bg-indigo-600 text-white shadow-xs"
+              [routerLinkActiveOptions]="{ exact: true }"
+              class="flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-bold text-slate-700 transition hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800"
+            >
+              <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="3" y="3" width="7" height="9" rx="1"></rect>
+                <rect x="14" y="3" width="7" height="5" rx="1"></rect>
+                <rect x="14" y="12" width="7" height="9" rx="1"></rect>
+                <rect x="3" y="16" width="7" height="5" rx="1"></rect>
+              </svg>
+              <span>{{ 'NAV.STUDENT_PORTAL' | translate }}</span>
+            </a>
+
+            <a
+              routerLink="/student/profile"
+              routerLinkActive="bg-indigo-600 text-white shadow-xs"
+              class="flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-bold text-slate-700 transition hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800"
+            >
+              <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                <circle cx="12" cy="7" r="4"></circle>
+              </svg>
+              <span>{{ 'NAV.PROFILE' | translate }}</span>
+            </a>
+
+            <a
+              routerLink="/student/courses"
+              routerLinkActive="bg-indigo-600 text-white shadow-xs"
+              class="flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-bold text-slate-700 transition hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800"
+            >
+              <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+                <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+              </svg>
+              <span>{{ 'NAV.MY_COURSES' | translate }}</span>
+            </a>
+
+            <a
+              routerLink="/student/results"
+              routerLinkActive="bg-indigo-600 text-white shadow-xs"
+              class="flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-bold text-slate-700 transition hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800"
+            >
+              <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M9 11l3 3L22 4"></path>
+                <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path>
+              </svg>
+              <span>{{ 'NAV.MY_RESULTS' | translate }}</span>
+            </a>
+
+            <a
+              routerLink="/student/support"
+              routerLinkActive="bg-indigo-600 text-white shadow-xs"
+              class="flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-bold text-slate-700 transition hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800"
+            >
+              <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+              </svg>
+              <span>{{ 'NAV.SUPPORT' | translate }}</span>
+            </a>
+          </nav>
+
+          <button
+            type="button"
+            (click)="logout()"
+            class="w-full rounded-xl border border-rose-200 px-3.5 py-2 text-xs font-bold text-rose-600 transition hover:bg-rose-50 dark:border-rose-900/60 dark:text-rose-400 dark:hover:bg-rose-950/30"
+          >
+            {{ 'NAV.LOGOUT' | translate }}
+          </button>
+        </div>
+      </aside>
+
+      <!-- Student Main Content -->
+      <main class="lg:col-span-9">
+        <router-outlet />
+      </main>
+    </div>
+  </div>
+
+  <app-footer />
+</div>

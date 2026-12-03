@@ -1,0 +1,87 @@
+<section class="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
+  <div class="max-w-2xl">
+    <h1 class="text-3xl font-black text-slate-900 dark:text-white">{{ 'COURSES.PAGE_TITLE' | translate }}</h1>
+    <p class="mt-2 text-sm text-slate-600 dark:text-slate-400">{{ 'COURSES.PAGE_SUBTITLE' | translate }}</p>
+  </div>
+
+  <!-- Search & Filters Bar -->
+  <div class="mt-8 space-y-4 rounded-2xl border border-slate-200/80 bg-white p-5 shadow-xs dark:border-slate-800 dark:bg-slate-900">
+    <div class="grid gap-4 md:grid-cols-12">
+      <div class="md:col-span-6">
+        <input
+          type="search"
+          [ngModel]="searchQuery()"
+          (ngModelChange)="searchQuery.set($event)"
+          [placeholder]="'COURSES.SEARCH_PLACEHOLDER' | translate"
+          class="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-sm text-slate-900 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+        />
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2 md:col-span-6">
+        <button
+          type="button"
+          (click)="setGrade('all')"
+          class="rounded-xl px-3.5 py-2 text-xs font-bold transition"
+          [class]="selectedGrade() === 'all' ? 'bg-indigo-600 text-white' : 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300'"
+        >
+          {{ 'COMMON.FILTER_ALL' | translate }}
+        </button>
+        <button
+          type="button"
+          (click)="setGrade('grade-10')"
+          class="rounded-xl px-3.5 py-2 text-xs font-bold transition"
+          [class]="selectedGrade() === 'grade-10' ? 'bg-indigo-600 text-white' : 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300'"
+        >
+          G10
+        </button>
+        <button
+          type="button"
+          (click)="setGrade('grade-11')"
+          class="rounded-xl px-3.5 py-2 text-xs font-bold transition"
+          [class]="selectedGrade() === 'grade-11' ? 'bg-indigo-600 text-white' : 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300'"
+        >
+          G11
+        </button>
+        <button
+          type="button"
+          (click)="setGrade('grade-12')"
+          class="rounded-xl px-3.5 py-2 text-xs font-bold transition"
+          [class]="selectedGrade() === 'grade-12' ? 'bg-indigo-600 text-white' : 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300'"
+        >
+          G12
+        </button>
+      </div>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-2 border-t border-slate-100 pt-3 dark:border-slate-800">
+      <span class="text-xs font-bold text-slate-500 dark:text-slate-400">{{ 'COURSES.SUBJECT_FILTER' | translate }}:</span>
+      @for (track of ['all', 'physics', 'applied-math', 'mechanics', 'revision']; track track) {
+        <button
+          type="button"
+          (click)="setTrack($any(track))"
+          class="rounded-lg px-3 py-1.5 text-xs font-semibold transition"
+          [class]="
+            selectedTrack() === track
+              ? 'bg-emerald-600 text-white'
+              : 'bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300'
+          "
+        >
+          {{ track === 'all' ? ('COMMON.FILTER_ALL' | translate) : track }}
+        </button>
+      }
+    </div>
+  </div>
+
+  <!-- Results Grid -->
+  @if (filteredCourses().length > 0) {
+    <div class="mt-8 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+      @for (course of filteredCourses(); track course.id) {
+        <app-course-card [course]="course" />
+      }
+    </div>
+  } @else {
+    <div class="mt-12 rounded-2xl border border-dashed border-slate-300 p-12 text-center text-sm font-semibold text-slate-500 dark:border-slate-700 dark:text-slate-400">
+      {{ 'COMMON.NO_DATA' | translate }}
+    </div>
+  }
+</section>

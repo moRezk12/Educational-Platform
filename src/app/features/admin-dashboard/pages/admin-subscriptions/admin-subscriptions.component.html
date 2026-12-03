@@ -1,0 +1,195 @@
+<div class="space-y-6">
+  <div class="flex flex-wrap items-center justify-between gap-4">
+    <h2 class="text-xl font-black text-slate-900 dark:text-white">{{ 'ADMIN.SUBSCRIPTIONS_OVERVIEW' | translate }}</h2>
+    @if (subscriptionService.pendingTransactionsCount() > 0) {
+      <span class="rounded-full bg-amber-100 px-3.5 py-1.5 text-xs font-extrabold text-amber-800 dark:bg-amber-950/60 dark:text-amber-300">
+        {{ subscriptionService.pendingTransactionsCount() }} {{ 'ADMIN.PENDING_APPROVAL' | translate }}
+      </span>
+    }
+  </div>
+
+  <!-- Plans Summary -->
+  <div class="grid gap-4 md:grid-cols-3">
+    @for (p of plans(); track p.id) {
+      <div class="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-xs dark:border-slate-800 dark:bg-slate-900">
+        <p class="text-sm font-extrabold text-slate-900 dark:text-white">{{ p.name | localize }}</p>
+        <p class="mt-2 text-2xl font-black text-emerald-600 dark:text-emerald-400">
+          {{ p.priceEgp }} {{ 'COMMON.PRICE_EGP' | translate }}
+        </p>
+        <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">{{ p.description | localize }}</p>
+      </div>
+    }
+  </div>
+
+  <!-- Filter Tabs -->
+  <div class="flex flex-wrap items-center gap-2">
+    @for (tab of ['all', 'pending_review', 'approved', 'rejected']; track tab) {
+      <button
+        type="button"
+        (click)="statusFilter.set($any(tab))"
+        class="rounded-xl px-3.5 py-2 text-xs font-bold transition"
+        [class]="
+          statusFilter() === tab
+            ? 'bg-emerald-600 text-white'
+            : 'bg-white text-slate-600 border border-slate-200 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300'
+        "
+      >
+        @if (tab === 'all') {
+          {{ 'COMMON.FILTER_ALL' | translate }}
+        } @else if (tab === 'pending_review') {
+          {{ 'ADMIN.PENDING_APPROVAL' | translate }}
+        } @else if (tab === 'approved') {
+          {{ 'ADMIN.APPROVED' | translate }}
+        } @else {
+          {{ 'ADMIN.REJECTED' | translate }}
+        }
+      </button>
+    }
+  </div>
+
+  <!-- Transactions & Receipts Table -->
+  <div class="overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-xs dark:border-slate-800 dark:bg-slate-900">
+    <div class="overflow-x-auto">
+      <table class="w-full text-start text-sm">
+        <thead class="border-b border-slate-100 bg-slate-50 text-xs font-extrabold text-slate-600 dark:border-slate-800 dark:bg-slate-800/60 dark:text-slate-300">
+          <tr>
+            <th class="px-5 py-3.5 text-start">{{ 'ADMIN.STUDENT_NAME' | translate }}</th>
+            <th class="px-5 py-3.5 text-start">{{ 'ADMIN.PLAN' | translate }}</th>
+            <th class="px-5 py-3.5 text-start">{{ 'SUBSCRIPTIONS.PAYMENT_METHOD' | translate }}</th>
+            <th class="px-5 py-3.5 text-start">{{ 'ADMIN.COURSE_PRICE' | translate }}</th>
+            <th class="px-5 py-3.5 text-start">{{ 'COMMON.STATUS' | translate }}</th>
+            <th class="px-5 py-3.5 text-start">{{ 'COMMON.ACTIONS' | translate }}</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
+          @for (trx of filteredTransactions(); track trx.id) {
+            <tr class="hover:bg-slate-50/70 dark:hover:bg-slate-800/30">
+              <td class="px-5 py-4">
+                <p class="font-bold text-slate-900 dark:text-white">{{ trx.studentName }}</p>
+                <p class="text-xs text-slate-500 dark:text-slate-400">{{ trx.studentEmail }}</p>
+              </td>
+              <td class="px-5 py-4 text-xs font-semibold text-slate-700 dark:text-slate-200">
+                <p>{{ trx.planName | localize }}</p>
+                <p class="font-mono text-[11px] text-slate-400">{{ trx.invoiceCode }}</p>
+              </td>
+              <td class="px-5 py-4 text-xs text-slate-600 dark:text-slate-300">
+                <p class="font-bold">{{ trx.paymentMethod }}</p>
+                @if (trx.senderPhone) {
+                  <p class="text-[11px] text-slate-400">{{ trx.senderPhone }}</p>
+                }
+              </td>
+              <td class="px-5 py-4 font-black text-emerald-600 dark:text-emerald-400">
+                {{ trx.amountEgp }} {{ 'COMMON.PRICE_EGP' | translate }}
+              </td>
+              <td class="px-5 py-4">
+                <span
+                  class="rounded-full px-2.5 py-1 text-[11px] font-extrabold"
+                  [class]="
+                    trx.status === 'approved'
+                      ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300'
+                      : trx.status === 'pending_review'
+                        ? 'bg-amber-50 text-amber-700 dark:bg-amber-950/50 dark:text-amber-300'
+                        : 'bg-rose-50 text-rose-700 dark:bg-rose-950/50 dark:text-rose-300'
+                  "
+                >
+                  @if (trx.status === 'approved') {
+                    {{ 'ADMIN.APPROVED' | translate }}
+                  } @else if (trx.status === 'pending_review') {
+                    {{ 'ADMIN.PENDING_APPROVAL' | translate }}
+                  } @else {
+                    {{ 'ADMIN.REJECTED' | translate }}
+                  }
+                </span>
+              </td>
+              <td class="px-5 py-4">
+                <div class="flex flex-wrap items-center gap-2">
+                  @if (trx.receiptImageUrl) {
+                    <button
+                      type="button"
+                      (click)="inspectReceipt(trx)"
+                      class="rounded-lg border border-indigo-200 bg-indigo-50 px-2.5 py-1.5 text-xs font-bold text-indigo-700 hover:bg-indigo-100 dark:border-indigo-800 dark:bg-indigo-950/50 dark:text-indigo-300"
+                    >
+                      {{ 'ADMIN.VIEW_RECEIPT' | translate }}
+                    </button>
+                  }
+                  @if (trx.status === 'pending_review') {
+                    <button
+                      type="button"
+                      (click)="approve(trx.id)"
+                      class="rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-extrabold text-white hover:bg-emerald-700"
+                    >
+                      {{ 'ADMIN.APPROVE_ACCESS' | translate }}
+                    </button>
+                    <button
+                      type="button"
+                      (click)="reject(trx.id)"
+                      class="rounded-lg bg-rose-50 px-3 py-1.5 text-xs font-bold text-rose-600 hover:bg-rose-100 dark:bg-rose-950/40 dark:text-rose-400"
+                    >
+                      {{ 'ADMIN.REJECT_PAYMENT' | translate }}
+                    </button>
+                  }
+                </div>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Receipt Screenshot Inspection Lightbox Modal -->
+  @if (inspectingTransaction(); as trx) {
+    <div class="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/70 p-4 backdrop-blur-xs">
+      <div class="w-full max-w-lg rounded-3xl border border-slate-200 bg-white p-6 shadow-2xl dark:border-slate-800 dark:bg-slate-900">
+        <div class="flex items-center justify-between border-b border-slate-100 pb-4 dark:border-slate-800">
+          <div>
+            <h3 class="text-base font-black text-slate-900 dark:text-white">{{ 'ADMIN.PAYMENT_RECEIPT' | translate }}</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400">{{ trx.studentName }} · {{ trx.invoiceCode }}</p>
+          </div>
+          <button type="button" (click)="closeReceipt()" class="text-slate-400 hover:text-slate-700 dark:hover:text-white">✕</button>
+        </div>
+
+        <div class="mt-4 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-slate-50 p-3 text-xs dark:bg-slate-800/60">
+            <span>{{ trx.paymentMethod }} · {{ trx.senderPhone || '-' }}</span>
+            <span class="font-black text-emerald-600 dark:text-emerald-400">{{ trx.amountEgp }} {{ 'COMMON.PRICE_EGP' | translate }}</span>
+          </div>
+
+          <div class="overflow-hidden rounded-2xl border border-slate-200 bg-slate-100 p-2 dark:border-slate-700 dark:bg-slate-950">
+            <img
+              [src]="trx.receiptImageUrl"
+              [alt]="trx.receiptFileName || 'Payment Receipt'"
+              class="mx-auto max-h-72 rounded-xl object-contain"
+            />
+          </div>
+        </div>
+
+        <div class="mt-5 flex gap-3">
+          <button
+            type="button"
+            (click)="closeReceipt()"
+            class="flex-1 rounded-xl border border-slate-200 py-2.5 text-xs font-bold text-slate-700 dark:border-slate-700 dark:text-slate-300"
+          >
+            {{ 'COMMON.CLOSE' | translate }}
+          </button>
+          @if (trx.status === 'pending_review') {
+            <button
+              type="button"
+              (click)="reject(trx.id)"
+              class="flex-1 rounded-xl bg-rose-600 py-2.5 text-xs font-extrabold text-white hover:bg-rose-700"
+            >
+              {{ 'ADMIN.REJECT_PAYMENT' | translate }}
+            </button>
+            <button
+              type="button"
+              (click)="approve(trx.id)"
+              class="flex-1 rounded-xl bg-emerald-600 py-2.5 text-xs font-extrabold text-white hover:bg-emerald-700"
+            >
+              {{ 'ADMIN.APPROVE_ACCESS' | translate }}
+            </button>
+          }
+        </div>
+      </div>
+    </div>
+  }
+</div>

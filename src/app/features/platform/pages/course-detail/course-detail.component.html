@@ -1,0 +1,325 @@
+@if (course(); as c) {
+  <!-- Course Hero Header -->
+  <section class="bg-gradient-to-br py-12 text-white" [class]="c.thumbnailGradient">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div class="grid items-center gap-8 lg:grid-cols-12">
+        <div class="lg:col-span-8">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="rounded-lg bg-white/20 px-3 py-1 text-xs font-bold backdrop-blur-xs">
+              {{ c.gradeLabel | localize }}
+            </span>
+            <span class="rounded-lg bg-slate-950/30 px-3 py-1 text-xs font-bold">
+              {{ c.subjectLabel | localize }}
+            </span>
+          </div>
+
+          <h1 class="mt-4 text-2xl font-black leading-tight sm:text-4xl">
+            {{ c.title | localize }}
+          </h1>
+          <p class="mt-3 max-w-2xl text-sm leading-relaxed text-white/90 sm:text-base">
+            {{ c.description | localize }}
+          </p>
+
+          <div class="mt-6 flex flex-wrap items-center gap-5 text-xs font-bold">
+            <span>★ {{ c.rating }} {{ 'COMMON.RATING' | translate }}</span>
+            <span>{{ c.enrolledCount }} {{ 'COMMON.STUDENTS' | translate }}</span>
+            <span>{{ c.lessonsCount }} {{ 'COMMON.LESSONS' | translate }}</span>
+            <span>{{ c.totalDurationHours }} {{ 'COMMON.HOURS' | translate }}</span>
+          </div>
+        </div>
+
+        <!-- Enroll / Price Box -->
+        <div class="lg:col-span-4">
+          <div class="rounded-2xl bg-white p-6 text-slate-900 shadow-2xl dark:bg-slate-900 dark:text-white">
+            @if (pricing().hasActiveDiscount) {
+              <div class="mb-3 flex items-center justify-between rounded-xl bg-rose-50 px-3 py-2 text-xs font-extrabold text-rose-700 dark:bg-rose-950/50 dark:text-rose-300">
+                <span>🔥 {{ pricing().label | localize }} (-{{ pricing().discountPercent }}%)</span>
+                <span>{{ 'COURSES.OFFER_ENDS' | translate }} {{ pricing().endsAt?.slice(0, 10) }}</span>
+              </div>
+            }
+
+            <div class="flex items-baseline justify-between">
+              <div>
+                <span class="text-3xl font-black">{{ pricing().currentPrice }}</span>
+                <span class="ms-1 text-sm font-bold text-slate-500 dark:text-slate-400">
+                  {{ 'COMMON.PRICE_EGP' | translate }}
+                </span>
+              </div>
+              @if (pricing().originalPrice) {
+                <span class="text-sm text-slate-400 line-through">
+                  {{ pricing().originalPrice }} {{ 'COMMON.PRICE_EGP' | translate }}
+                </span>
+              }
+            </div>
+
+            @if (enrollSubmitted() || enrollmentStatus() === 'pending_review') {
+              <div class="mt-4 rounded-xl bg-amber-50 p-3 text-xs font-bold text-amber-800 dark:bg-amber-950/50 dark:text-amber-300">
+                {{ 'COURSES.PENDING_REVIEW_MSG' | translate }}
+              </div>
+            }
+
+            @if (enrollmentStatus() === 'rejected') {
+              <div class="mt-4 rounded-xl bg-rose-50 p-3 text-xs font-bold text-rose-700 dark:bg-rose-950/50 dark:text-rose-300">
+                {{ 'COURSES.REJECTED_MSG' | translate }}
+              </div>
+            }
+
+            <div class="mt-5 space-y-2.5">
+              @if (hasAccess()) {
+                <a
+                  [routerLink]="['/courses', c.id, 'lessons', c.modules[0]?.lessons[0]?.id]"
+                  class="block w-full rounded-xl bg-emerald-600 px-5 py-3 text-center text-sm font-extrabold text-white shadow-sm transition hover:bg-emerald-700"
+                >
+                  {{ 'COMMON.CONTINUE_LEARNING' | translate }}
+                </a>
+                @if (enrollment(); as enr) {
+                  <p class="text-center text-xs font-bold text-slate-500 dark:text-slate-400">
+                    {{ 'COURSES.PROGRESS' | translate }}: {{ enr.progressPercent }}%
+                  </p>
+                }
+              } @else if (enrollmentStatus() === 'pending_review') {
+                <div class="w-full rounded-xl bg-amber-100 py-3 text-center text-xs font-extrabold text-amber-800 dark:bg-amber-950/60 dark:text-amber-300">
+                  {{ 'SUBSCRIPTIONS.PENDING_REVIEW_BADGE' | translate }}
+                </div>
+              } @else {
+                <button
+                  type="button"
+                  (click)="openEnrollCheckout()"
+                  class="w-full rounded-xl bg-indigo-600 px-5 py-3 text-sm font-extrabold text-white shadow-sm transition hover:bg-indigo-700"
+                >
+                  {{ 'COURSES.UPLOAD_COURSE_RECEIPT' | translate }}
+                </button>
+                <a
+                  routerLink="/subscriptions"
+                  class="block w-full rounded-xl border border-slate-200 px-5 py-2.5 text-center text-xs font-bold text-slate-700 transition hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
+                >
+                  {{ 'HOME.HERO_CTA_SECONDARY' | translate }}
+                </a>
+              }
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Learning Outcomes & Modules -->
+  <section class="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
+    <div class="grid gap-8 lg:grid-cols-12">
+      <div class="space-y-8 lg:col-span-8">
+        <div class="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-xs dark:border-slate-800 dark:bg-slate-900">
+          <h2 class="text-lg font-black text-slate-900 dark:text-white">{{ 'COURSES.WHAT_YOU_LEARN' | translate }}</h2>
+          <ul class="mt-4 space-y-2.5">
+            @for (outcome of c.learningOutcomes; track $index) {
+              <li class="flex items-start gap-2.5 text-sm text-slate-700 dark:text-slate-300">
+                <span class="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-emerald-100 text-xs font-bold text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300">✓</span>
+                <span>{{ outcome | localize }}</span>
+              </li>
+            }
+          </ul>
+        </div>
+
+        <div class="space-y-4">
+          <h2 class="text-xl font-black text-slate-900 dark:text-white">{{ 'COURSES.COURSE_CONTENT' | translate }}</h2>
+
+          @for (mod of c.modules; track mod.id) {
+            <div class="overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-xs dark:border-slate-800 dark:bg-slate-900">
+              <div class="border-b border-slate-100 bg-slate-50/80 px-5 py-4 dark:border-slate-800 dark:bg-slate-800/50">
+                <h3 class="text-sm font-extrabold text-slate-900 dark:text-white">{{ mod.title | localize }}</h3>
+              </div>
+
+              <div class="divide-y divide-slate-100 dark:divide-slate-800">
+                @for (lesson of mod.lessons; track lesson.id) {
+                  <div class="flex flex-wrap items-center justify-between gap-3 px-5 py-4">
+                    <div class="flex items-center gap-3">
+                      <div
+                        class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-xs font-extrabold"
+                        [class]="
+                          isLessonCompleted(lesson.id)
+                            ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300'
+                            : 'bg-indigo-50 text-indigo-600 dark:bg-indigo-950/60 dark:text-indigo-300'
+                        "
+                      >
+                        @if (isLessonCompleted(lesson.id)) {
+                          ✓
+                        } @else {
+                          ▶
+                        }
+                      </div>
+                      <div>
+                        <p class="text-sm font-bold text-slate-900 dark:text-white">{{ lesson.title | localize }}</p>
+                        <div class="mt-1 flex flex-wrap items-center gap-2 text-[11px] text-slate-500 dark:text-slate-400">
+                          <span>{{ lesson.durationMinutes }} {{ 'COMMON.MINUTES' | translate }}</span>
+                          <span>· 📄 {{ lesson.summaryPdfName }}</span>
+                          @if (lesson.quizId || hasQuizOrExam(lesson.id)) {
+                            <span class="rounded bg-indigo-50 px-1.5 py-0.5 font-bold text-indigo-600 dark:bg-indigo-950 dark:text-indigo-300">
+                              Quiz / Exam
+                            </span>
+                          }
+                        </div>
+                      </div>
+                    </div>
+
+                    <div class="flex items-center gap-2">
+                      @if (lesson.isFreePreview && !hasAccess()) {
+                        <span class="rounded-lg bg-emerald-50 px-2.5 py-1 text-[11px] font-bold text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300">
+                          {{ 'COURSES.PREVIEW_FREE' | translate }}
+                        </span>
+                      }
+                      @if (canWatchLesson(lesson.isFreePreview)) {
+                        <a
+                          [routerLink]="['/courses', c.id, 'lessons', lesson.id]"
+                          class="rounded-xl bg-indigo-600 px-3.5 py-2 text-xs font-bold text-white transition hover:bg-indigo-700"
+                        >
+                          {{ 'COURSES.WATCH_LESSON' | translate }}
+                        </a>
+                      } @else {
+                        <span class="rounded-xl bg-slate-100 px-3 py-2 text-xs font-semibold text-slate-500 dark:bg-slate-800 dark:text-slate-400">
+                          {{ 'COURSES.LOCKED_LESSON' | translate }}
+                        </span>
+                      }
+                    </div>
+                  </div>
+                }
+              </div>
+            </div>
+          }
+        </div>
+      </div>
+
+      <aside class="lg:col-span-4">
+        <div class="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-xs dark:border-slate-800 dark:bg-slate-900">
+          <p class="text-xs font-bold text-indigo-600 dark:text-indigo-400">{{ 'NAV.ABOUT_TEACHER' | translate }}</p>
+          <h3 class="mt-1 text-lg font-black text-slate-900 dark:text-white">{{ authService.teacherProfile().fullName }}</h3>
+          <p class="mt-2 text-xs leading-relaxed text-slate-600 dark:text-slate-400">
+            {{ authService.teacherProfile().bio | localize }}
+          </p>
+          <a
+            routerLink="/teacher"
+            class="mt-4 inline-block text-xs font-extrabold text-indigo-600 hover:underline dark:text-indigo-400"
+          >
+            {{ 'COMMON.VIEW_DETAILS' | translate }}
+          </a>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- Single Course Payment Receipt Modal -->
+  @if (showCheckoutModal()) {
+    <div class="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-slate-950/60 p-4 backdrop-blur-xs">
+      <div class="w-full max-w-lg rounded-3xl border border-slate-200 bg-white p-6 shadow-2xl dark:border-slate-800 dark:bg-slate-900">
+        <div class="flex items-center justify-between border-b border-slate-100 pb-4 dark:border-slate-800">
+          <h3 class="text-lg font-black text-slate-900 dark:text-white">{{ 'SUBSCRIPTIONS.PAYMENT_SUMMARY' | translate }}</h3>
+          <button type="button" (click)="closeCheckout()" class="text-slate-400 hover:text-slate-700 dark:hover:text-white">✕</button>
+        </div>
+
+        <div class="mt-4 flex items-center justify-between rounded-2xl bg-indigo-50/70 p-4 dark:bg-indigo-950/40">
+          <p class="text-xs font-extrabold text-indigo-900 dark:text-indigo-200">{{ c.title | localize }}</p>
+          <p class="shrink-0 text-xl font-black text-indigo-600 dark:text-indigo-300">
+            {{ pricing().currentPrice }} {{ 'COMMON.PRICE_EGP' | translate }}
+          </p>
+        </div>
+
+        <form (ngSubmit)="submitCourseEnrollment()" class="mt-5 space-y-4">
+          <div class="grid gap-3 sm:grid-cols-2">
+            <div>
+              <label class="mb-1 block text-xs font-bold text-slate-700 dark:text-slate-300">
+                {{ 'SUBSCRIPTIONS.CARD_HOLDER' | translate }}
+              </label>
+              <input
+                type="text"
+                name="cardHolderName"
+                [ngModel]="cardHolderName()"
+                (ngModelChange)="cardHolderName.set($event)"
+                required
+                class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-900 dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+              />
+            </div>
+
+            <div>
+              <label class="mb-1 block text-xs font-bold text-slate-700 dark:text-slate-300">
+                {{ 'SUBSCRIPTIONS.PAYMENT_METHOD' | translate }}
+              </label>
+              <select
+                name="paymentMethod"
+                [ngModel]="paymentMethod()"
+                (ngModelChange)="paymentMethod.set($event)"
+                class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-900 dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+              >
+                <option value="Vodafone Cash">Vodafone Cash</option>
+                <option value="InstaPay">InstaPay</option>
+                <option value="Fawry">Fawry</option>
+                <option value="Visa / Mastercard">Visa / Mastercard</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid gap-3 sm:grid-cols-2">
+            <div>
+              <label class="mb-1 block text-xs font-bold text-slate-700 dark:text-slate-300">
+                {{ 'SUBSCRIPTIONS.SENDER_PHONE' | translate }}
+              </label>
+              <input
+                type="tel"
+                name="senderPhone"
+                [ngModel]="senderPhone()"
+                (ngModelChange)="senderPhone.set($event)"
+                required
+                class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-900 dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+              />
+            </div>
+            <div>
+              <label class="mb-1 block text-xs font-bold text-slate-700 dark:text-slate-300">
+                {{ 'SUBSCRIPTIONS.TRANSFER_REF' | translate }}
+              </label>
+              <input
+                type="text"
+                name="transferReference"
+                [ngModel]="transferReference()"
+                (ngModelChange)="transferReference.set($event)"
+                class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-900 dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+              />
+            </div>
+          </div>
+
+          <div>
+            <label class="mb-1.5 block text-xs font-bold text-slate-700 dark:text-slate-300">
+              {{ 'SUBSCRIPTIONS.UPLOAD_SCREENSHOT' | translate }}
+            </label>
+            <label class="flex cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-slate-300 bg-slate-50 p-4 text-center dark:border-slate-700 dark:bg-slate-800/60">
+              <input type="file" accept="image/*" (change)="onReceiptSelected($event)" class="hidden" />
+              @if (receiptImageUrl()) {
+                <img [src]="receiptImageUrl()" alt="Receipt" class="max-h-32 rounded-xl object-contain" />
+                <span class="mt-2 text-xs font-bold text-emerald-600">{{ receiptFileName() }}</span>
+              } @else {
+                <span class="text-xs font-bold text-indigo-600 dark:text-indigo-400">
+                  + {{ 'SUBSCRIPTIONS.UPLOAD_SCREENSHOT' | translate }}
+                </span>
+              }
+            </label>
+            @if (receiptError()) {
+              <p class="mt-1 text-xs font-bold text-rose-600">{{ 'SUBSCRIPTIONS.SCREENSHOT_REQUIRED' | translate }}</p>
+            }
+          </div>
+
+          <div class="flex gap-3 pt-2">
+            <button
+              type="button"
+              (click)="closeCheckout()"
+              class="flex-1 rounded-xl border border-slate-200 py-2.5 text-xs font-bold text-slate-700 dark:border-slate-700 dark:text-slate-300"
+            >
+              {{ 'COMMON.CANCEL' | translate }}
+            </button>
+            <button
+              type="submit"
+              class="flex-1 rounded-xl bg-indigo-600 py-2.5 text-xs font-extrabold text-white hover:bg-indigo-700"
+            >
+              {{ 'SUBSCRIPTIONS.CONFIRM_SUBSCRIPTION' | translate }}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  }
+}

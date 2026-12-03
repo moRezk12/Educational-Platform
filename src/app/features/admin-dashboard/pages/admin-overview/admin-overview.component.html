@@ -1,0 +1,147 @@
+<div class="space-y-6">
+  <!-- KPI Grid -->
+  <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+    <app-stat-card
+      [label]="'ADMIN.TOTAL_REVENUE' | translate"
+      [value]="stats().totalRevenueEgp.toLocaleString() + ' ' + ('COMMON.PRICE_EGP' | translate)"
+      [trend]="'+' + stats().revenueTrendPercent + '%'"
+      accent="emerald"
+    >
+      <svg icon class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <line x1="12" y1="1" x2="12" y2="23"></line>
+        <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
+      </svg>
+    </app-stat-card>
+
+    <app-stat-card
+      [label]="'ADMIN.ACTIVE_STUDENTS' | translate"
+      [value]="stats().activeStudentsCount"
+      [trend]="'+' + stats().studentsTrendPercent + '%'"
+      accent="indigo"
+    >
+      <svg icon class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+        <circle cx="9" cy="7" r="4"></circle>
+      </svg>
+    </app-stat-card>
+
+    <app-stat-card
+      [label]="'ADMIN.TOTAL_COURSES' | translate"
+      [value]="stats().publishedCoursesCount"
+      accent="amber"
+    >
+      <svg icon class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path>
+        <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path>
+      </svg>
+    </app-stat-card>
+
+    <app-stat-card
+      [label]="'ADMIN.COMPLETION_RATE' | translate"
+      [value]="stats().avgCompletionRate + '%'"
+      accent="sky"
+    >
+      <svg icon class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
+      </svg>
+    </app-stat-card>
+  </div>
+
+  <!-- Charts Row -->
+  <div class="grid gap-6 lg:grid-cols-12">
+    <!-- Monthly Revenue Chart -->
+    <div class="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-xs dark:border-slate-800 dark:bg-slate-900 lg:col-span-8">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <h2 class="text-sm font-extrabold text-slate-900 dark:text-white">{{ 'ADMIN.REVENUE_CHART_TITLE' | translate }}</h2>
+        <span class="rounded-lg bg-emerald-50 px-3 py-1 text-xs font-extrabold text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300">
+          {{ 'ADMIN.MONTHLY_TARGET' | translate }}: {{ targetPercent() }}%
+        </span>
+      </div>
+
+      <div class="mt-6 flex h-56 items-end justify-between gap-3">
+        @for (m of stats().monthlyMetrics; track $index) {
+          <div class="flex flex-1 flex-col items-center gap-2">
+            <span class="text-[11px] font-bold text-slate-500 dark:text-slate-400">
+              {{ (m.revenueEgp / 1000).toFixed(0) }}k
+            </span>
+            <div class="flex h-40 w-full items-end rounded-xl bg-slate-100 p-1.5 dark:bg-slate-800">
+              <div
+                class="w-full rounded-lg bg-gradient-to-t from-emerald-600 to-teal-400 transition-all duration-300"
+                [style.height.%]="revenueBarHeight(m.revenueEgp)"
+              ></div>
+            </div>
+            <span class="text-xs font-bold text-slate-600 dark:text-slate-300">{{ m.month | localize }}</span>
+          </div>
+        }
+      </div>
+    </div>
+
+    <!-- Enrollment Growth -->
+    <div class="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-xs dark:border-slate-800 dark:bg-slate-900 lg:col-span-4">
+      <h2 class="text-sm font-extrabold text-slate-900 dark:text-white">{{ 'ADMIN.ENROLLMENT_TREND_TITLE' | translate }}</h2>
+      <div class="mt-6 flex h-56 items-end justify-between gap-2">
+        @for (m of stats().monthlyMetrics; track $index) {
+          <div class="flex flex-1 flex-col items-center gap-2">
+            <span class="text-[10px] font-bold text-slate-500 dark:text-slate-400">{{ m.newStudents }}</span>
+            <div class="flex h-40 w-full items-end rounded-lg bg-slate-100 p-1 dark:bg-slate-800">
+              <div
+                class="w-full rounded-md bg-gradient-to-t from-indigo-600 to-blue-400"
+                [style.height.%]="studentBarHeight(m.newStudents)"
+              ></div>
+            </div>
+            <span class="text-[11px] font-bold text-slate-600 dark:text-slate-300">{{ m.month | localize }}</span>
+          </div>
+        }
+      </div>
+    </div>
+  </div>
+
+  <!-- Top Courses & Recent Transactions -->
+  <div class="grid gap-6 lg:grid-cols-2">
+    <div class="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-xs dark:border-slate-800 dark:bg-slate-900">
+      <div class="flex items-center justify-between">
+        <h2 class="text-sm font-extrabold text-slate-900 dark:text-white">{{ 'ADMIN.TOP_COURSES' | translate }}</h2>
+        <a routerLink="/admin/courses" class="text-xs font-bold text-emerald-600 hover:underline dark:text-emerald-400">
+          {{ 'COMMON.VIEW_DETAILS' | translate }}
+        </a>
+      </div>
+
+      <div class="mt-4 space-y-3">
+        @for (c of topCourses(); track c.id) {
+          <div class="flex items-center justify-between gap-3 rounded-xl border border-slate-100 p-3.5 dark:border-slate-800">
+            <div class="min-w-0">
+              <p class="truncate text-sm font-bold text-slate-900 dark:text-white">{{ c.title | localize }}</p>
+              <p class="text-[11px] text-slate-500 dark:text-slate-400">{{ c.gradeLabel | localize }}</p>
+            </div>
+            <span class="shrink-0 rounded-lg bg-indigo-50 px-2.5 py-1 text-xs font-extrabold text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300">
+              {{ c.enrolledCount }} {{ 'COMMON.STUDENTS' | translate }}
+            </span>
+          </div>
+        }
+      </div>
+    </div>
+
+    <div class="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-xs dark:border-slate-800 dark:bg-slate-900">
+      <div class="flex items-center justify-between">
+        <h2 class="text-sm font-extrabold text-slate-900 dark:text-white">{{ 'ADMIN.RECENT_TRANSACTIONS' | translate }}</h2>
+        <a routerLink="/admin/subscriptions" class="text-xs font-bold text-emerald-600 hover:underline dark:text-emerald-400">
+          {{ 'COMMON.VIEW_DETAILS' | translate }}
+        </a>
+      </div>
+
+      <div class="mt-4 space-y-3">
+        @for (trx of recentTransactions(); track trx.id) {
+          <div class="flex items-center justify-between gap-3 rounded-xl border border-slate-100 p-3.5 dark:border-slate-800">
+            <div>
+              <p class="text-sm font-bold text-slate-900 dark:text-white">{{ trx.studentName }}</p>
+              <p class="text-[11px] text-slate-500 dark:text-slate-400">{{ trx.planName | localize }} · {{ trx.paymentMethod }}</p>
+            </div>
+            <span class="text-sm font-black text-emerald-600 dark:text-emerald-400">
+              {{ trx.amountEgp }} {{ 'COMMON.PRICE_EGP' | translate }}
+            </span>
+          </div>
+        }
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,210 @@
+@if (course(); as c) {
+  <section class="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+    <div class="mb-6 flex flex-wrap items-center justify-between gap-3">
+      <a
+        [routerLink]="['/courses', c.id]"
+        class="inline-flex items-center gap-2 text-xs font-extrabold text-indigo-600 hover:underline dark:text-indigo-400"
+      >
+        ← {{ 'COURSES.BACK_TO_COURSE' | translate }}
+      </a>
+      <span class="rounded-lg bg-slate-100 px-3 py-1 text-xs font-bold text-slate-600 dark:bg-slate-800 dark:text-slate-300">
+        {{ c.title | localize }}
+      </span>
+    </div>
+
+    <div class="grid gap-8 lg:grid-cols-12">
+      <!-- Video Stage & Lesson Materials -->
+      <div class="space-y-6 lg:col-span-8">
+        @if (currentLesson(); as lesson) {
+          @if (!canAccessCurrentLesson()) {
+            <div class="rounded-3xl border border-amber-200 bg-amber-50 p-10 text-center dark:border-amber-900 dark:bg-amber-950/40">
+              <p class="text-3xl">🔒</p>
+              <h2 class="mt-3 text-lg font-black text-slate-900 dark:text-white">{{ 'COURSES.LOCKED_LESSON' | translate }}</h2>
+              <p class="mt-2 text-xs text-slate-600 dark:text-slate-300">{{ 'COURSES.PENDING_REVIEW_MSG' | translate }}</p>
+              <a
+                [routerLink]="['/courses', c.id]"
+                class="mt-5 inline-block rounded-xl bg-indigo-600 px-5 py-2.5 text-xs font-extrabold text-white hover:bg-indigo-700"
+              >
+                {{ 'COURSES.BACK_TO_COURSE' | translate }}
+              </a>
+            </div>
+          } @else {
+            <!-- Video Player -->
+            <div class="overflow-hidden rounded-3xl border border-slate-200 bg-slate-950 text-white shadow-xl dark:border-slate-800">
+              @if (isPlayableHtmlVideo()) {
+                <video
+                  controls
+                  class="aspect-video w-full bg-black"
+                  [src]="lesson.videoPreviewUrl"
+                ></video>
+              } @else {
+                <div class="relative flex aspect-video flex-col items-center justify-center bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 p-6 text-center">
+                  <button
+                    type="button"
+                    (click)="togglePlay()"
+                    class="flex h-20 w-20 items-center justify-center rounded-full bg-indigo-600 text-2xl text-white shadow-lg shadow-indigo-600/40 transition hover:scale-105 hover:bg-indigo-500"
+                  >
+                    {{ isPlaying() ? '❚❚' : '▶' }}
+                  </button>
+                  <p class="mt-4 text-base font-extrabold sm:text-xl">{{ lesson.title | localize }}</p>
+                  <p class="mt-1 text-xs text-slate-300">
+                    {{ lesson.durationMinutes }} {{ 'COMMON.MINUTES' | translate }} · {{ lesson.videoFileName || 'HD 1080p' }}
+                  </p>
+                  @if (isPlaying()) {
+                    <div class="mt-5 w-full max-w-md">
+                      <div class="h-1.5 w-full overflow-hidden rounded-full bg-white/20">
+                        <div class="h-full w-1/3 rounded-full bg-emerald-400"></div>
+                      </div>
+                      <p class="mt-2 text-[11px] font-semibold text-emerald-300">Playing Lesson Stream...</p>
+                    </div>
+                  }
+                </div>
+              }
+            </div>
+
+            <!-- Lesson Header & Booklet Card -->
+            <div class="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-xs dark:border-slate-800 dark:bg-slate-900">
+              <div class="flex flex-wrap items-center justify-between gap-4">
+                <div>
+                  <h1 class="text-xl font-black text-slate-900 dark:text-white">{{ lesson.title | localize }}</h1>
+                  <p class="mt-1 text-xs font-semibold text-slate-500 dark:text-slate-400">
+                    {{ lesson.durationMinutes }} {{ 'COMMON.MINUTES' | translate }}
+                  </p>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    (click)="toggleComplete()"
+                    class="rounded-xl px-4 py-2.5 text-xs font-extrabold transition"
+                    [class]="
+                      isCompleted()
+                        ? 'bg-emerald-600 text-white'
+                        : 'border border-indigo-200 bg-indigo-50 text-indigo-700 hover:bg-indigo-100 dark:border-indigo-800 dark:bg-indigo-950/60 dark:text-indigo-300'
+                    "
+                  >
+                    {{ isCompleted() ? ('COURSES.LESSON_COMPLETED' | translate) : ('COURSES.MARK_COMPLETED' | translate) }}
+                  </button>
+                </div>
+              </div>
+
+              <!-- Booklet (ملزمة الدرس) -->
+              <div class="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-indigo-100 bg-indigo-50/60 p-4 dark:border-indigo-900/50 dark:bg-indigo-950/30">
+                <div>
+                  <p class="text-xs font-extrabold text-indigo-700 dark:text-indigo-300">{{ 'COURSES.LESSON_BOOKLET' | translate }}</p>
+                  <p class="mt-0.5 text-sm font-bold text-slate-900 dark:text-white">
+                    📄 {{ lesson.summaryPdfName }}
+                    @if (lesson.summaryPdfSizeKb) {
+                      <span class="text-xs font-normal text-slate-500">({{ (lesson.summaryPdfSizeKb / 1024).toFixed(1) }} MB)</span>
+                    }
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  (click)="downloadBooklet()"
+                  class="rounded-xl bg-indigo-600 px-4 py-2 text-xs font-extrabold text-white transition hover:bg-indigo-700"
+                >
+                  {{ 'COURSES.DOWNLOAD_NOTES' | translate }}
+                </button>
+              </div>
+
+              @if (pdfNotice()) {
+                <div class="mt-3 rounded-xl bg-emerald-50 p-3 text-xs font-bold text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300">
+                  {{ lesson.summaryPdfName }} — {{ 'COMMON.SAVED_SUCCESS' | translate }}
+                </div>
+              }
+
+              <!-- Attached Lesson Quizzes & Exams -->
+              @if (lessonAssessments().length > 0) {
+                <div class="mt-5 space-y-2.5">
+                  @for (quiz of lessonAssessments(); track quiz.id) {
+                    <div class="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-emerald-200 bg-emerald-50/70 p-4 dark:border-emerald-900/60 dark:bg-emerald-950/30">
+                      <div>
+                        <span class="rounded-md bg-emerald-600 px-2 py-0.5 text-[10px] font-extrabold text-white">
+                          {{ quiz.assessmentType === 'exam' ? ('COURSES.LESSON_EXAM' | translate) : ('COURSES.LESSON_QUIZ' | translate) }}
+                        </span>
+                        <p class="mt-1 text-sm font-extrabold text-slate-900 dark:text-white">{{ quiz.title | localize }}</p>
+                        <p class="text-[11px] text-slate-500 dark:text-slate-400">
+                          {{ quiz.questions.length }} {{ 'ASSESSMENTS.QUESTIONS_COUNT' | translate }} · {{ quiz.durationMinutes }} {{ 'COMMON.MINUTES' | translate }}
+                        </p>
+                      </div>
+                      <a
+                        routerLink="/assessments"
+                        [queryParams]="{ quizId: quiz.id }"
+                        class="rounded-xl bg-emerald-600 px-4 py-2.5 text-xs font-extrabold text-white transition hover:bg-emerald-700"
+                      >
+                        {{ quiz.assessmentType === 'exam' ? ('COURSES.TAKE_LESSON_EXAM' | translate) : ('COURSES.TAKE_LESSON_QUIZ' | translate) }}
+                      </a>
+                    </div>
+                  }
+                </div>
+              }
+
+              <div class="mt-5 rounded-xl bg-slate-50 p-4 dark:bg-slate-800/60">
+                <p class="text-xs font-extrabold text-slate-900 dark:text-white">{{ 'COURSES.TEACHER_NOTES' | translate }}</p>
+                <p class="mt-1.5 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+                  {{ lesson.notes | localize }}
+                </p>
+              </div>
+
+              <div class="mt-6 flex items-center justify-between border-t border-slate-100 pt-4 dark:border-slate-800">
+                @if (prevLesson(); as prev) {
+                  <button
+                    type="button"
+                    (click)="selectLesson(prev.id)"
+                    class="rounded-xl border border-slate-200 px-4 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200"
+                  >
+                    {{ 'COURSES.PREV_LESSON' | translate }}
+                  </button>
+                } @else {
+                  <span></span>
+                }
+
+                @if (nextLesson(); as next) {
+                  <button
+                    type="button"
+                    (click)="selectLesson(next.id)"
+                    class="rounded-xl bg-indigo-600 px-4 py-2 text-xs font-bold text-white hover:bg-indigo-700"
+                  >
+                    {{ 'COURSES.NEXT_LESSON' | translate }}
+                  </button>
+                }
+              </div>
+            </div>
+          }
+        }
+      </div>
+
+      <!-- Playlist Sidebar -->
+      <aside class="lg:col-span-4">
+        <div class="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-xs dark:border-slate-800 dark:bg-slate-900">
+          <h2 class="text-sm font-extrabold text-slate-900 dark:text-white">{{ 'COURSES.COURSE_CONTENT' | translate }}</h2>
+          <div class="mt-4 space-y-4">
+            @for (mod of c.modules; track mod.id) {
+              <div>
+                <p class="text-xs font-bold text-slate-500 dark:text-slate-400">{{ mod.title | localize }}</p>
+                <div class="mt-2 space-y-1.5">
+                  @for (item of mod.lessons; track item.id) {
+                    <button
+                      type="button"
+                      (click)="selectLesson(item.id)"
+                      class="flex w-full items-center justify-between gap-2 rounded-xl px-3 py-2.5 text-start text-xs font-bold transition"
+                      [class]="
+                        currentLesson()?.id === item.id
+                          ? 'bg-indigo-600 text-white'
+                          : 'bg-slate-50 text-slate-700 hover:bg-slate-100 dark:bg-slate-800/70 dark:text-slate-200'
+                      "
+                    >
+                      <span class="truncate">{{ item.title | localize }}</span>
+                      <span class="shrink-0 opacity-80">{{ item.durationMinutes }}m</span>
+                    </button>
+                  }
+                </div>
+              </div>
+            }
+          </div>
+        </div>
+      </aside>
+    </div>
+  </section>
+}

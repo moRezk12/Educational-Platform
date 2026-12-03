@@ -1,0 +1,23 @@
+<div class="space-y-6">
+  <div class="flex flex-wrap items-center justify-between gap-3">
+    <h1 class="text-2xl font-black text-slate-900 dark:text-white">{{ 'STUDENT_PORTAL.MY_COURSES_TITLE' | translate }}</h1>
+    <a
+      routerLink="/courses"
+      class="rounded-xl bg-indigo-600 px-4 py-2 text-xs font-extrabold text-white transition hover:bg-indigo-700"
+    >
+      {{ 'HOME.HERO_CTA_PRIMARY' | translate }}
+    </a>
+  </div>
+
+  @if (enrolledCourses().length > 0) {
+    <div class="grid gap-6 md:grid-cols-2">
+      @for (course of enrolledCourses(); track course.id) {
+        <app-course-card [course]="course" />
+      }
+    </div>
+  } @else {
+    <div class="rounded-2xl border border-dashed border-slate-300 p-12 text-center text-sm font-semibold text-slate-500 dark:border-slate-700 dark:text-slate-400">
+      {{ 'COMMON.NO_DATA' | translate }}
+    </div>
+  }
+</div>
